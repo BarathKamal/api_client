@@ -1,5 +1,11 @@
-from config import BASE_URL, HEADERS
+from client import APIClient
 
-if __name__ == "__main__":
-    print("Base URL:", BASE_URL)
-    print("Headers:", HEADERS)
+# instantiating client api class
+client = APIClient()
+
+# getting response for get method
+response = client.get("/posts/1")
+
+# displaying the response details
+print("Status Code:", response.status_code)
+print("Response:", response.json())
