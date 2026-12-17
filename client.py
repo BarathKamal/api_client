@@ -1,28 +1,23 @@
 
 """
 HTTP Client module.
-Provides reusable methods to communicate with REST APIs
-using different HTTP methods.
+Prepares API requests and provides interfaces
+for different HTTP operations.
 """
 
-import requests
-
 from config import BASE_URL, HEADERS
-from exceptions import (
-    NetworkException,
-    RequestTimeoutException,
-    APIResponseException,
-    InvalidMethodException
-)
+from request_handler import RequestHandler
+from exceptions import InvalidMethodException
+
 
 class APIClient:
-    """Handles HTTP communication with the configured REST API."""
+    """Provides an interface for communicating with REST APIs."""
 
-    # Initialize API client configuration
+    # Initialize API client
     def __init__(self):
         self.base_url = BASE_URL.rstrip("/")
         self.headers = HEADERS.copy()
-        self.timeout = 10
+        self.request_handler = RequestHandler(timeout=10)
 
     # Handle generic HTTP requests
     def request(self, method, endpoint, params=None, json_data=None, headers=None):
@@ -43,56 +38,34 @@ class APIClient:
         if headers:
             request_headers.update(headers)
 
-        try:
-
-            response = requests.request(
-                method=method.upper(),
-                url=url,
-                params=params,
-                json=json_data,
-                headers=request_headers,
-                timeout=self.timeout
-            )
-
-            response.raise_for_status()
-
-            return response
-
-        except requests.exceptions.Timeout as error:
-            raise RequestTimeoutException(
-                "The API request timed out."
-            ) from error
-
-        except requests.exceptions.ConnectionError as error:
-            raise NetworkException(
-                "Unable to connect to the API server."
-            ) from error
-
-        except requests.exceptions.HTTPError as error:
-            status_code = error.response.status_code
-
-            raise APIResponseException(
-                status_code,
-                f"API request failed with status code {status_code}."
-            ) from error
-
-        except requests.exceptions.RequestException as error:
-            raise NetworkException(
-                "An unexpected network error occurred."
-            ) from error
+        return self.request_handler.execute(
+            method=method,
+            url=url,
+            params=params,
+            json_data=json_data,
+            headers=request_headers
+        )
 
     # Send GET request
     def get(self, endpoint, params=None, headers=None):
-        return self.request("GET", endpoint, params=params, headers=headers)
+        return self.request(
+            "GET", endpoint, params=params, headers=headers
+        )
 
     # Send POST request
     def post(self, endpoint, json_data=None, headers=None):
-        return self.request("POST", endpoint, json_data=json_data, headers=headers)
+        return self.request(
+            "POST", endpoint, json_data=json_data, headers=headers
+        )
 
     # Send PUT request
     def put(self, endpoint, json_data=None, headers=None):
-        return self.request("PUT", endpoint, json_data=json_data, headers=headers)
+        return self.request(
+            "PUT", endpoint, json_data=json_data, headers=headers
+        )
 
     # Send DELETE request
     def delete(self, endpoint, headers=None):
-        return self.request("DELETE", endpoint, headers=headers)
+        return self.request(
+            "DELETE", endpoint, headers=headers
+        )
