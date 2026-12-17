@@ -1,11 +1,13 @@
 from client import APIClient
+from exceptions import APIClientException
 
-# instantiating client api class
 client = APIClient()
 
-# getting response for get method
-response = client.get("/posts/1")
+# Checking the error handling by making a request 
+# which returns an unsuccessful HTTP state
+try:
+    response = client.get("/posts/999999")
+    print(response.json())
 
-# displaying the response details
-print("Status Code:", response.status_code)
-print("Response:", response.json())
+except APIClientException as error:
+    print("Error:", error)
